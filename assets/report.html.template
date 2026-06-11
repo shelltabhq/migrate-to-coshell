@@ -1,0 +1,197 @@
+<!doctype html>
+<!-- migrate-to-coshell report. The agent fills every {{PLACEHOLDER}}, removes ALL of these
+     HTML comment blocks (including this one at the top), then writes the result to
+     ./coshell-migration.html. Self-contained (no network). Style mirrors the real coshell
+     landing: dark monochrome, system-sans + SF-mono; the only bright note is the light CTA. -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PROJECT}} → coshell</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --text:#ededed; --soft:#c6c6ca; --muted:#82828a; --faint:#55555c;
+    --line:#1c1c20; --panel:#0f0f11; --term:#0d0d0f; --accent:#4ade80;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;
+       -webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv01";padding:56px 24px}
+  .wrap{max-width:720px;margin:0 auto}
+  a{color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line);transition:color .15s,border-color .15s}
+  a:hover{color:var(--text);border-color:var(--faint)}
+  code{font-family:var(--mono);font-size:12.5px;color:var(--soft)}
+
+  /* terminal-card header — the landing's motif */
+  .term{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--term)}
+  .top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .d{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .d:nth-child(1){background:#ff5f57}.d:nth-child(2){background:#febc2e}.d:nth-child(3){background:#28c840}
+  .ttl{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:6px}
+  .hero{padding:32px 26px 28px;display:flex;align-items:center;gap:18px}
+  .hero .brand{display:flex;flex-direction:column;gap:12px}
+  .wordmark{height:20px;width:auto;color:var(--text);display:block}
+  .hero p{font-size:14px;color:var(--muted)}
+  .status{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted);
+          display:inline-flex;align-items:center;gap:8px}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)} /* the single accent */
+
+  section{margin:34px 2px 0}
+  section h2{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted);
+             text-transform:lowercase;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--faint);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:400}
+  tr:last-child td{border-bottom:none}
+  td.src,.file{font-family:var(--mono);font-size:12.5px;color:var(--faint)}
+
+  ol.steps{list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:13px 0 13px 40px;border-bottom:1px solid var(--line);color:var(--soft);font-size:14.5px}
+  ol.steps li:last-child{border-bottom:none}
+  ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:14px;
+       font-family:var(--mono);font-size:12px;color:var(--faint)}
+
+  .foot{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;margin-top:40px}
+  .foot a{color:var(--muted);border:0}
+</style></head>
+<body><div class="wrap">
+
+  <div class="term">
+    <div class="top"><span class="d"></span><span class="d"></span><span class="d"></span>
+      <span class="ttl">~/{{PROJECT}} — migrate-to-coshell</span></div>
+    <div class="hero">
+      <div class="brand"><svg class="wordmark" aria-label="coshell" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6864 1200"><g transform="translate(0.000000,1200.000000) scale(0.100000,-0.100000)" fill="currentColor">
+        <path d="M1783 11852 l-603 -2 0 -1000 0 -1000 -590 0 -590 0 0 -3020 0 -3020
+180 0 180 0 0 -590 0 -590 410 0 410 0 0 -410 0 -410 195 0 195 0 0 -590 0
+-590 413 0 c511 0 6322 0 6880 0 l407 0 -2 1252 -3 1253 -407 3 -408 2 0 355
+0 355 -602 0 c-332 0 -1502 0 -2600 0 l-1998 0 0 2390 0 2390 2598 0 c1428 0
+2783 0 3010 0 l412 0 -2 1253 -3 1252 -407 3 -408 2 0 355 0 355 -602 0 c-332
+0 -1696 1 -3033 3 -1337 1 -2701 1 -3032 -1z m7317 -1972 l0 -1080 -3010 0
+-3010 0 0 -2475 0 -2476 -73 3 -72 3 -1 2553 0 2552 3006 0 3007 0 6 535 c3
+294 3 708 0 920 l-6 385 -249 0 -248 0 0 80 0 80 325 0 325 0 0 -1080z m-310
+5 l0 -745 -3007 -2 -3008 -3 -3 -2643 -2 -2642 -168 2 -167 3 -3 2978 -2 2977
+3010 0 3010 0 0 410 0 410 170 0 170 0 0 -745z m-8110 -6500 l0 -425 250 0
+250 0 0 -80 0 -80 -325 0 -325 0 0 505 0 505 75 0 75 0 0 -425z m500 90 l0
+-335 -170 0 -170 0 0 335 0 335 170 0 170 0 0 -335z m7920 -1595 l0 -1080
+-3685 0 -3685 0 0 505 0 505 75 0 75 0 0 -425 0 -425 3533 0 3534 0 6 535 c3
+294 3 708 0 920 l-6 385 -249 0 -248 0 0 80 0 80 325 0 325 0 0 -1080z m-310
+5 l0 -745 -3375 0 -3375 0 0 335 0 335 3205 0 3205 0 0 410 0 410 170 0 170 0
+0 -745z M11418 11852 l-598 -2 -2 -998 -3 -997 -602 -3 -603 -2 0 -3020 0
+-3020 195 0 195 0 0 -590 0 -590 408 -2 407 -3 3 -407 2 -408 190 0 190 0 0
+-590 0 -590 410 0 c226 0 1774 0 3440 0 1667 0 3215 0 3440 0 l410 0 0 1000 0
+999 597 1 c328 0 598 2 600 4 4 4 7 4968 4 6064 l-1 442 -405 0 -405 0 0 355
+0 355 -192 2 -193 3 -3 643 -2 642 -410 0 -410 0 0 355 0 355 -597 0 c-329 0
+-1694 1 -3033 3 -1339 1 -2704 1 -3032 -1z m7320 -1444 l-3 -553 -72 -3 -73
+-3 0 476 0 475 -255 0 -255 0 0 80 0 80 330 0 330 0 -2 -552z m-313 -168 l0
+-385 -170 0 -170 0 -3 375 c-1 206 0 381 3 388 3 10 43 12 172 10 l168 -3 0
+-385z m-1585 -765 l0 -335 -2217 -2 -2218 -3 -3 -2643 -2 -2642 -168 2 -167 3
+-2 2978 -3 2977 2390 0 2390 0 0 -335z m0 -595 l0 -80 -2060 0 -2060 0 -1
+-272 c-1 -150 -2 -1263 -3 -2473 l-1 -2200 -72 -3 -73 -3 0 2556 0 2555 2135
+0 2135 0 0 -80z m3100 -3000 l0 -3080 -600 0 -600 0 0 -1000 0 -1000 -3690 0
+-3690 0 0 505 0 505 75 0 75 0 2 -422 3 -423 3538 -3 3537 -2 0 1000 0 1000
+600 0 600 0 0 2920 0 2920 -250 0 -250 0 0 80 0 80 325 0 325 0 0 -3080z
+m-3105 360 l0 -2385 -1977 -2 -1978 -2 0 2389 0 2390 1978 -3 1977 -2 0 -2385z
+m2795 -355 l0 -2745 -598 0 -599 0 -6 -607 c-3 -335 -3 -785 0 -1000 l6 -393
+-3376 0 -3377 0 0 335 0 335 3200 0 3200 0 0 1000 0 1000 605 0 605 0 0 2410
+0 2410 170 0 170 0 0 -2745z m-9320 -2500 l0 -425 255 0 255 0 0 -80 0 -80
+-330 0 -330 0 0 505 0 505 75 0 75 0 0 -425z m510 90 l0 -335 -175 0 -175 0 0
+335 0 335 175 0 175 0 0 -335z M21053 11852 l-603 -2 0 -3020 0 -3020 190 0
+190 0 0 -590 0 -590 418 0 c229 0 1498 0 2820 0 l2402 0 -2 -388 -3 -387
+-2405 -2 c-1323 -2 -2676 -3 -3007 -3 l-603 0 0 -1020 0 -1020 190 0 190 0 0
+-590 0 -590 413 0 c554 0 7563 0 8085 0 l412 0 -2 3253 -3 3252 -407 3 -408 2
+0 355 0 355 -602 0 c-332 0 -1502 0 -2600 0 l-1998 0 0 390 0 390 2598 0
+c1428 0 2783 0 3010 0 l412 0 -2 1253 -3 1252 -407 3 -408 2 0 355 0 355 -597
+0 c-329 0 -1964 1 -3633 3 -1669 1 -3306 1 -3637 -1z m8517 -1972 l0 -1080
+-3010 0 -3010 0 0 -475 0 -476 -72 3 -73 3 -3 553 -2 552 3008 0 3009 0 6 535
+c3 294 3 708 0 920 l-6 385 -249 0 -248 0 0 80 0 80 325 0 325 0 0 -1080z
+m-310 5 l0 -745 -3007 -2 -3008 -3 -3 -643 -2 -642 -168 2 -167 3 -3 978 -2
+977 3010 0 3010 0 0 410 0 410 170 0 170 0 0 -745z m310 -6005 l0 -3080 -4285
+0 -4285 0 0 505 0 505 75 0 75 0 0 -425 0 -425 4135 0 4135 0 1 375 c0 206 1
+1399 1 2650 0 1251 -1 2397 -1 2545 l-1 270 -250 0 -250 0 0 80 0 80 325 0
+325 0 0 -3080z m-310 5 l0 -2745 -3975 0 -3975 0 0 335 0 335 3805 0 3805 0 0
+2410 0 2410 170 0 170 0 0 -2745z m-8110 1500 l0 -425 2660 0 2660 0 0 -80 0
+-80 -2735 0 -2735 0 0 505 0 505 75 0 75 0 0 -425z m5320 90 l0 -335 -2580 0
+-2580 0 0 335 0 335 2580 0 2580 0 0 -335z M30683 11853 l-603 -3 0 -5020 0
+-5020 195 0 195 0 0 -590 0 -590 408 0 c914 0 1670 0 2060 0 l412 0 0 2000 0
+1999 1375 1 1375 0 0 -1410 0 -1410 195 0 195 0 0 -590 0 -590 408 0 c914 0
+1670 0 2060 0 l412 0 0 5255 0 5255 -410 0 -410 0 0 355 0 354 -617 3 c-340 2
+-891 2 -1225 0 l-608 -2 0 -2000 0 -2000 -1375 0 -1375 1 -2 1642 -3 1642
+-407 3 -408 2 0 355 0 355 -587 0 c-324 0 -604 2 -623 3 -19 2 -306 2 -637 0z
+m2503 -2445 l-1 -1553 -72 -3 -73 -3 0 1476 0 1475 -255 0 -255 0 0 80 0 80
+328 0 328 0 0 -1552z m6024 -3528 l0 -5080 -1280 0 -1280 0 0 505 0 505 75 0
+75 0 0 -425 0 -425 1130 0 1130 0 0 4920 0 4920 -255 0 -255 0 0 80 0 80 330
+0 330 0 0 -5080z m-6340 3360 l0 -1390 -167 2 -168 3 -2 1375 c-2 756 -1 1381
+2 1388 3 9 47 12 170 12 l165 0 0 -1390z m6026 -3357 l1 -4743 -968 0 -969 0
+0 335 0 335 795 0 795 0 0 1003 c0 551 0 2532 0 4403 0 1870 3 3404 7 3408 4
+3 81 5 172 4 l166 -3 1 -4742z m-2796 -408 l0 -335 -1612 -2 -1613 -3 -3
+-1997 -2 -1998 -965 0 -965 0 0 335 0 335 795 0 795 0 0 1003 c0 551 0 1451 0
+2000 l0 997 1785 0 1785 0 0 -335z m0 -595 l0 -80 -1455 0 -1455 0 -1 -272
+c-1 -150 -1 -1050 -1 -2000 l1 -1728 -1279 0 -1280 0 0 505 0 505 75 0 75 0 0
+-425 0 -425 1128 2 1127 3 3 1998 2 1997 1530 0 1530 0 0 -80z M40313 11852
+l-603 -2 0 -5020 0 -5020 195 0 195 0 0 -590 0 -590 413 0 c488 0 7489 0 8078
+0 l406 0 5 693 c3 380 3 945 0 1254 l-5 563 -403 0 -404 0 0 355 0 355 -607 0
+c-335 0 -1506 1 -2603 3 l-1995 2 -3 387 -2 388 1392 0 c766 0 1578 0 1804 0
+l411 0 5 693 c3 380 3 945 0 1255 l-5 562 -403 0 -404 0 0 355 0 355 -602 0
+c-332 0 -961 2 -1398 3 l-795 2 -3 387 -2 388 2597 0 c1429 0 2783 0 3009 0
+l411 0 5 693 c3 380 3 945 0 1255 l-5 562 -403 0 -404 0 0 355 0 355 -602 0
+c-332 0 -1969 1 -3638 3 -1669 1 -3306 1 -3637 -1z m8527 -1972 l0 -1080
+-3010 0 -3010 0 -2 -472 -3 -473 -72 -3 -73 -3 0 556 0 555 3010 0 3010 0 0
+920 0 920 -250 0 -250 0 0 80 0 80 325 0 325 0 0 -1080z m-310 5 l0 -745
+-3010 0 -3010 0 -2 -642 -3 -643 -167 -3 -168 -2 0 980 0 980 3010 0 3010 0 0
+410 0 410 170 0 170 0 0 -745z m-2100 -4005 l0 -1080 -1805 0 -1805 0 -2 -472
+-3 -473 -72 -3 -73 -3 0 556 0 555 1805 0 1805 0 0 920 0 920 -250 0 -250 0 0
+80 0 80 325 0 325 0 0 -1080z m-310 5 l0 -745 -1805 0 -1805 0 -2 -642 -3
+-643 -167 -3 -168 -2 0 980 0 980 1805 0 1805 0 0 410 0 410 170 0 170 0 0
+-745z m2720 -4005 l0 -1080 -4290 0 -4290 0 0 505 0 505 75 0 75 0 0 -425 0
+-425 4140 0 4140 0 0 920 0 920 -250 0 -250 0 0 80 0 80 325 0 325 0 0 -1080z
+m-310 5 l0 -745 -3980 0 -3980 0 0 335 0 335 3810 0 3810 0 0 410 0 410 170 0
+170 0 0 -745z M49953 11853 l-603 -3 0 -995 c0 -547 0 -2356 0 -4020 0 -1664
+0 -3475 0 -4025 l0 -1000 190 0 190 0 0 -590 0 -590 413 0 c521 0 7530 0 8085
+0 l412 0 -2 1253 -3 1252 -407 3 -408 2 0 355 0 355 -602 0 c-332 0 -1502 0
+-2600 0 l-1998 1 -2 3642 -3 3642 -407 3 -408 2 0 355 0 355 -587 0 c-324 0
+-604 2 -623 3 -19 2 -306 2 -637 0z m2497 -4448 l0 -3556 -72 3 -73 3 -1 3200
+c-1 1760 -2 3323 -3 3473 l-1 272 -250 0 -250 0 0 80 0 80 325 0 325 0 0
+-3555z m-310 -165 l0 -3390 -170 0 -170 0 0 3390 0 3390 170 0 170 0 0 -3390z
+m6330 -5360 l0 -1080 -4290 0 -4290 0 0 505 0 505 75 0 75 0 2 -422 3 -423
+4136 -3 4136 -2 6 535 c3 294 3 708 0 920 l-6 385 -249 0 -248 0 0 80 0 80
+325 0 325 0 0 -1080z m-310 5 l0 -745 -3975 0 -3975 0 0 335 0 335 3805 0
+3805 0 0 410 0 410 170 0 170 0 0 -745z M59583 11853 l-603 -3 0 -5020 0
+-5020 190 0 190 0 0 -590 0 -590 413 0 c554 0 7563 0 8085 0 l412 0 -2 1253
+-3 1252 -407 3 -408 2 0 355 0 355 -602 0 c-332 0 -1502 0 -2600 0 l-1998 0
+-2 3643 -3 3642 -407 3 -408 2 0 355 0 355 -587 0 c-324 0 -604 2 -623 3 -19
+2 -306 2 -637 0z m2503 -4445 l-1 -3553 -72 -3 -73 -3 0 3476 0 3475 -255 0
+-255 0 0 80 0 80 328 0 329 0 -1 -3552z m-316 -168 l0 -3390 -167 2 -168 3 -3
+3388 -2 3387 170 0 170 0 0 -3390z m6337 -5360 l1 -1080 -4289 0 -4289 0 0
+505 0 505 75 0 75 0 0 -425 0 -425 4138 2 4137 3 3 918 2 917 -255 0 -255 0 0
+80 0 80 328 0 329 0 0 -1080z m-317 5 l0 -745 -3975 0 -3975 0 0 335 0 335
+3805 0 3805 0 0 410 0 410 170 0 170 0 0 -745z" />
+      </g></svg><p>{{PROJECT}} is ready to migrate</p></div>
+      <span class="status"><span class="dot"></span>{{READINESS}}</span>
+    </div>
+  </div>
+
+  <section><h2>detected stack</h2>
+    <table><tr><th>What</th><th>Detected</th><th>Source</th></tr>
+      {{STACK_ROWS}}  <!-- <tr><td>Runtime</td><td>Node 22 · Bun 1.3.14</td><td class="src">.nvmrc, package.json</td></tr> -->
+    </table></section>
+
+  <section><h2>commands captured</h2>
+    <table><tr><th>Action</th><th>Command</th><th>Source</th></tr>
+      {{COMMAND_ROWS}}  <!-- <tr><td>Test</td><td><code>bun test</code></td><td class="src">package.json</td></tr> -->
+    </table></section>
+
+  <section><h2>files generated — click to open</h2>
+    <table><tr><th>File</th><th>What it is</th></tr>
+      {{ARTIFACT_ROWS}}  <!-- <tr><td><a class="file" href="AGENTS.md">AGENTS.md</a></td><td>Agent runbook (new)</td></tr> -->
+    </table></section>
+
+  <section><h2>secrets</h2>
+    {{SECRETS_BLOCK}}  <!-- a <table> of var/source/staged, OR: <p style="color:var(--muted);font-size:14px">Skipped — secrets migration not selected.</p> -->
+  </section>
+
+  <section><h2>next steps → land on coshell</h2>
+    <ol class="steps">
+      {{CHECKLIST}}  <!-- <li>Connect GitHub and import <code>{{PROJECT}}</code> into a drive at <a href="https://coshell.ai">coshell.ai</a>.</li> -->
+    </ol></section>
+
+  <div class="foot">generated by <code>/migrate-to-coshell</code> · <a href="https://coshell.ai">coshell.ai</a></div>
+</div></body></html>

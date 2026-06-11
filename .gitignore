@@ -1,0 +1,5 @@
+.DS_Store
+# never commit staged secrets or per-project generated artifacts if the skill is run in-place
+coshell-secrets.env
+coshell-migration.html
+COSHELL-MIGRATION.md
